@@ -1,1 +1,112 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROSA | Women's Boutique</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fffafa;color:#563e47;font-family:Arial,sans-serif}
+header{background:#f7e5ea;padding:22px;text-align:center}
+.logo{font:40px Georgia;letter-spacing:8px;color:#b66c85}
+nav{padding:12px;text-align:center}
+nav a{margin:12px;color:#8d586c;text-decoration:none}
+.hero{text-align:center;padding:65px 15px;background:#f9e9ed}
+.hero h1{font:42px Georgia;color:#ad647e}
+.hero p{color:#805e6b}
+button{background:#b66c85;color:white;border:0;padding:12px 19px;
+border-radius:5px;cursor:pointer;margin:5px}
+section{padding:35px 7%}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.product{background:white;border:1px solid #f0dce2;padding:12px}
+.product img{width:100%;height:260px;object-fit:cover}
+.price{color:#b66c85;font-weight:bold}
+.admin{background:#f8e9ed;padding:20px;border-radius:8px}
+input,textarea{display:block;width:100%;padding:12px;margin:9px 0;border:1px solid #e5cbd2}
+footer{text-align:center;background:#f7e5ea;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">ROSA</div>
+<p>WOMEN'S FASHION BOUTIQUE ♡</p>
+</header>
+<nav>
+<a href="#home">Home</a>
+<a href="#shop">Shop</a>
+<a href="#contact">Contact</a>
+</nav>
+<div class="hero" id="home">
+<h1>Discover Your Style</h1>
+<p>Beautiful fashion, made with love.</p>
+<button onclick="document.getElementById('shop').scrollIntoView()">SHOP NOW</button>
+</div>
+<section id="shop">
+<h2 style="text-align:center;font-family:Georgia">OUR COLLECTION</h2>
+<div class="products" id="products"></div>
+</section>
+<section id="contact">
+<h2>Contact ROSA</h2>
+<p>Want to order? Message us on WhatsApp!</p>
+<a href="https://wa.me/21622510480"><button>CONTACT US ♡</button></a>
+</section>
+<section>
+<div class="admin">
+<h2>Shop management</h2>
+<p>Add your clothing items here.</p>
+<input id="name" placeholder="Clothing name">
+<textarea id="desc" placeholder="Description"></textarea>
+<input id="price" type="number" placeholder="Price in TND">
+<input id="photo" type="file" accept="image/*">
+<button onclick="addProduct()">ADD CLOTHING</button>
+<div id="manage"></div>
+</div>
+</section>
+<footer>
+<h2 style="font-family:Georgia;letter-spacing:5px">ROSA</h2>
+<p>Thank you for visiting our boutique ♡</p>
+</footer>
+<script>
+let items=JSON.parse(localStorage.getItem('rosa-products')||'[]');
+function save(){localStorage.setItem('rosa-products',JSON.stringify(items));render()}
+function render(){
+document.getElementById('products').innerHTML=items.map((p,i)=>`
+<div class="product">
+<img src="${p.image}" alt="">
+<h3>${safe(p.name)}</h3><p>${safe(p.desc)}</p>
+<p class="price">${safe(p.price)} TND</p>
+<a href="https://wa.me/21622510480?text=${encodeURIComponent('Hello ROSA! I want to order '+p.name)}">
+<button>ORDER ON WHATSAPP</button></a>
+</div>`).join('');
+document.getElementById('manage').innerHTML=items.map((p,i)=>`
+<p>${safe(p.name)} — ${safe(p.price)} TND
+<button onclick="edit(${i})">EDIT</button>
+<button onclick="removeItem(${i})">DELETE</button></p>`).join('');
+}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addProduct(){
+let n=document.getElementById('name').value;
+let d=document.getElementById('desc').value;
+let p=document.getElementById('price').value;
+let f=document.getElementById('photo').files[0];
+if(!n||!p||!f){alert('Please add a name, price and photo');return}
+let reader=new FileReader();
+reader.onload=()=>{items.push({name:n,desc:d,price:p,image:reader.result});save();
+document.getElementById('name').value='';
+document.getElementById('desc').value='';
+document.getElementById('price').value='';
+document.getElementById('photo').value=''};
+reader.readAsDataURL(f);
+}
+function edit(i){
+let n=prompt('New name',items[i].name);if(n===null)return;
+let p=prompt('New price in TND',items[i].price);if(p===null)return;
+items[i].name=n;items[i].price=p;save();
+}
+function removeItem(i){if(confirm('Delete this item?')){items.splice(i,1);save()}}
+render();
+</script>
+</body>
+</html>
+
